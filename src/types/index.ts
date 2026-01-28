@@ -96,3 +96,55 @@ export interface AuthResponse {
   user: User;
   token: string;
 }
+
+// Keywords
+
+export interface KeywordWatch {
+  id: string;
+  user_id: string;
+  keyword: string;
+  is_active: boolean;
+  auto_reply: boolean;
+  last_polled_at?: string;
+  match_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface KeywordMatch {
+  id: string;
+  user_id: string;
+  keyword_watch_id: string;
+  keyword: string;
+  threads_post_id: string;
+  author: {
+    username: string;
+  };
+  content: string;
+  permalink: string;
+  post_timestamp: string;
+  status: 'new' | 'converted' | 'ignored';
+  mention_id?: string;
+  created_at: string;
+}
+
+export interface DailyCount {
+  date: string;
+  count: number;
+}
+
+export interface Analytics {
+  total_mentions: number;
+  total_replied: number;
+  total_skipped: number;
+  total_keyword_matches: number;
+  mentions_by_day: DailyCount[];
+  replies_by_day: DailyCount[];
+  keyword_matches_by_day: DailyCount[];
+}
+
+export interface PollResult {
+  keywords_polled: number;
+  new_matches: number;
+  errors: number;
+}

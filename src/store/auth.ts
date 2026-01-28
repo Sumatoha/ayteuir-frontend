@@ -10,7 +10,7 @@ interface AuthState {
   isAuthenticated: boolean;
   setUser: (user: User | null) => void;
   setToken: (token: string | null) => void;
-  login: (token: string) => Promise<void>;
+  login: (token: string) => Promise<boolean>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
 }
@@ -31,19 +31,29 @@ export const useAuthStore = create<AuthState>()(
       },
 
       login: async (token) => {
+        console.log('[AuthStore] login called with token length:', token?.length);
         set({ isLoading: true });
         api.setToken(token);
 
+        console.log('[AuthStore] Fetching current user...');
         const response = await api.getCurrentUser();
+        console.log('[AuthStore] getCurrentUser response:', {
+          success: response.success,
+          hasData: !!response.data,
+          error: response.error
+        });
 
         if (response.success && response.data) {
+          console.log('[AuthStore] Login successful, user:', response.data.username);
           set({
             user: response.data,
             token,
             isAuthenticated: true,
             isLoading: false,
           });
+          return true;
         } else {
+          console.log('[AuthStore] Login failed:', response.error);
           api.setToken(null);
           set({
             user: null,
@@ -51,6 +61,7 @@ export const useAuthStore = create<AuthState>()(
             isAuthenticated: false,
             isLoading: false,
           });
+          return false;
         }
       },
 

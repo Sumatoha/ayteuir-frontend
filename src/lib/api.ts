@@ -7,6 +7,10 @@ import type {
   User,
   UserSettings,
   MentionType,
+  KeywordWatch,
+  KeywordMatch,
+  Analytics,
+  PollResult,
 } from '@/types';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
@@ -45,13 +49,19 @@ class ApiClient {
       (headers as Record<string, string>)['Authorization'] = `Bearer ${token}`;
     }
 
+    const url = `${API_URL}${endpoint}`;
+    console.log(`[API] ${options.method || 'GET'} ${url}`, {
+      hasToken: !!token
+    });
+
     try {
-      const response = await fetch(`${API_URL}${endpoint}`, {
+      const response = await fetch(url, {
         ...options,
         headers,
       });
 
       const data = await response.json();
+      console.log(`[API] Response ${response.status}:`, data);
 
       if (!response.ok) {
         return {
@@ -62,6 +72,7 @@ class ApiClient {
 
       return data;
     } catch (error) {
+      console.error('[API] Network error:', error);
       return {
         success: false,
         error: {
@@ -179,6 +190,56 @@ class ApiClient {
     return this.request<SyncResult>('/api/v1/mentions/sync', {
       method: 'POST',
     });
+  }
+
+  // Keywords
+  async getKeywordWatches(): Promise<ApiResponse<KeywordWatch[]>> {
+    return this.request<KeywordWatch[]>('/api/v1/keywords/watches');
+  }
+
+  async createKeywordWatch(keyword: string): Promise<ApiResponse<KeywordWatch>> {
+    return this.request<KeywordWatch>('/api/v1/keywords/watches', {
+      method: 'POST',
+      body: JSON.stringify({ keyword }),
+    });
+  }
+
+  async updateKeywordWatch(
+    id: string,
+    data: { is_active?: boolean; auto_reply?: boolean }
+  ): Promise<ApiResponse<KeywordWatch>> {
+    return this.request<KeywordWatch>(`/api/v1/keywords/watches/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteKeywordWatch(id: string): Promise<ApiResponse<void>> {
+    return this.request<void>(`/api/v1/keywords/watches/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async getKeywordMatches(
+    limit = 20,
+    offset = 0,
+    watchId?: string
+  ): Promise<ApiResponse<PaginatedResponse<KeywordMatch>>> {
+    let url = `/api/v1/keywords/matches?limit=${limit}&offset=${offset}`;
+    if (watchId) {
+      url += `&watch_id=${watchId}`;
+    }
+    return this.request<PaginatedResponse<KeywordMatch>>(url);
+  }
+
+  async pollKeywords(): Promise<ApiResponse<PollResult>> {
+    return this.request<PollResult>('/api/v1/keywords/poll', {
+      method: 'POST',
+    });
+  }
+
+  async getAnalytics(days = 30): Promise<ApiResponse<Analytics>> {
+    return this.request<Analytics>(`/api/v1/keywords/analytics?days=${days}`);
   }
 }
 

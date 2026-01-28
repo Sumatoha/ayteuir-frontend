@@ -21,12 +21,14 @@ import {
 } from '@/components/ui/alert-dialog';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
+import { useTranslation } from '@/lib/i18n';
 import { toast } from 'sonner';
 import { Save, Trash2, X, Plus, AlertTriangle } from 'lucide-react';
 import type { UserSettings } from '@/types';
 
 export default function SettingsPage() {
   const { user, setUser, logout } = useAuthStore();
+  const t = useTranslation();
   const [settings, setSettings] = useState<UserSettings | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -50,9 +52,9 @@ export default function SettingsPage() {
     setIsSaving(true);
     const response = await api.updateSettings(settings);
     if (response.success) {
-      toast.success('Settings saved');
+      toast.success(t.settings.saved);
     } else {
-      toast.error('Failed to save settings');
+      toast.error(t.settings.saveError);
     }
     setIsSaving(false);
   };
@@ -60,7 +62,7 @@ export default function SettingsPage() {
   const addKeyword = () => {
     if (!settings || !newKeyword.trim()) return;
     if (settings.ignore_keywords.includes(newKeyword.trim())) {
-      toast.error('Keyword already exists');
+      toast.error(t.settings.ignoreKeywords.alreadyExists);
       return;
     }
     setSettings({
@@ -81,11 +83,11 @@ export default function SettingsPage() {
   const handleDeleteAccount = async () => {
     const response = await api.deleteAccount();
     if (response.success) {
-      toast.success('Account deleted');
+      toast.success(t.settings.dangerZone.deleted);
       await logout();
       window.location.href = '/';
     } else {
-      toast.error('Failed to delete account');
+      toast.error(t.settings.dangerZone.deleteError);
     }
   };
 
@@ -101,30 +103,30 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Settings</h1>
-          <p className="text-muted-foreground mt-1">
-            Configure your auto-reply preferences
+          <h1 className="text-2xl sm:text-3xl font-bold">{t.settings.title}</h1>
+          <p className="text-sm sm:text-base text-muted-foreground mt-1">
+            {t.settings.subtitle}
           </p>
         </div>
-        <Button onClick={handleSave} disabled={isSaving} className="rounded-full">
+        <Button onClick={handleSave} disabled={isSaving} className="rounded-full w-full sm:w-auto">
           <Save className="w-4 h-4 mr-2" />
-          {isSaving ? 'Saving...' : 'Save Changes'}
+          {isSaving ? t.settings.saving : t.settings.saveChanges}
         </Button>
       </div>
 
       {/* Account */}
       <Card>
-        <CardHeader>
-          <CardTitle>Account</CardTitle>
-          <CardDescription>Your Threads account information</CardDescription>
+        <CardHeader className="p-4 sm:p-6">
+          <CardTitle className="text-lg sm:text-xl">{t.settings.account.title}</CardTitle>
+          <CardDescription className="text-sm">{t.settings.account.subtitle}</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center overflow-hidden">
+        <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0 space-y-4">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-muted flex items-center justify-center overflow-hidden flex-shrink-0">
               {user?.profile_picture_url ? (
                 <img
                   src={user.profile_picture_url}
@@ -132,12 +134,12 @@ export default function SettingsPage() {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <span className="text-2xl">{user?.username?.[0]?.toUpperCase()}</span>
+                <span className="text-xl sm:text-2xl">{user?.username?.[0]?.toUpperCase()}</span>
               )}
             </div>
-            <div>
-              <p className="font-semibold text-lg">{user?.display_name}</p>
-              <p className="text-muted-foreground">@{user?.username}</p>
+            <div className="min-w-0">
+              <p className="font-semibold text-base sm:text-lg truncate">{user?.display_name}</p>
+              <p className="text-sm text-muted-foreground truncate">@{user?.username}</p>
             </div>
           </div>
         </CardContent>
@@ -145,15 +147,15 @@ export default function SettingsPage() {
 
       {/* Reply Settings */}
       <Card>
-        <CardHeader>
-          <CardTitle>Reply Settings</CardTitle>
-          <CardDescription>Configure how auto-replies work</CardDescription>
+        <CardHeader className="p-4 sm:p-6">
+          <CardTitle className="text-lg sm:text-xl">{t.settings.replySettings.title}</CardTitle>
+          <CardDescription className="text-sm">{t.settings.replySettings.subtitle}</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0 space-y-5 sm:space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="delay">Reply Delay (seconds)</Label>
-            <p className="text-sm text-muted-foreground">
-              Wait this long before sending an auto-reply
+            <Label htmlFor="delay" className="text-sm font-medium">{t.settings.replySettings.delay}</Label>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              {t.settings.replySettings.delayDesc}
             </p>
             <Input
               id="delay"
@@ -164,16 +166,16 @@ export default function SettingsPage() {
               onChange={(e) =>
                 setSettings({ ...settings, reply_delay_seconds: Number(e.target.value) })
               }
-              className="w-32"
+              className="w-full sm:w-32 h-10"
             />
           </div>
 
           <Separator />
 
           <div className="space-y-2">
-            <Label htmlFor="limit">Max Replies per Hour</Label>
-            <p className="text-sm text-muted-foreground">
-              Rate limit to avoid spam and API limits
+            <Label htmlFor="limit" className="text-sm font-medium">{t.settings.replySettings.maxReplies}</Label>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              {t.settings.replySettings.maxRepliesDesc}
             </p>
             <Input
               id="limit"
@@ -184,17 +186,17 @@ export default function SettingsPage() {
               onChange={(e) =>
                 setSettings({ ...settings, max_replies_per_hour: Number(e.target.value) })
               }
-              className="w-32"
+              className="w-full sm:w-32 h-10"
             />
           </div>
 
           <Separator />
 
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
-              <Label>Ignore Verified Accounts</Label>
-              <p className="text-sm text-muted-foreground">
-                Don&apos;t auto-reply to verified accounts
+              <Label className="text-sm font-medium">{t.settings.replySettings.ignoreVerified}</Label>
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                {t.settings.replySettings.ignoreVerifiedDesc}
               </p>
             </div>
             <Switch
@@ -202,6 +204,7 @@ export default function SettingsPage() {
               onCheckedChange={(checked) =>
                 setSettings({ ...settings, ignore_verified_accounts: checked })
               }
+              className="self-start sm:self-auto"
             />
           </div>
         </CardContent>
@@ -209,39 +212,40 @@ export default function SettingsPage() {
 
       {/* Ignore Keywords */}
       <Card>
-        <CardHeader>
-          <CardTitle>Ignore Keywords</CardTitle>
-          <CardDescription>
-            Skip auto-replies for mentions containing these words
+        <CardHeader className="p-4 sm:p-6">
+          <CardTitle className="text-lg sm:text-xl">{t.settings.ignoreKeywords.title}</CardTitle>
+          <CardDescription className="text-sm">
+            {t.settings.ignoreKeywords.subtitle}
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0 space-y-4">
           <div className="flex gap-2">
             <Input
-              placeholder="Add keyword..."
+              placeholder={t.settings.ignoreKeywords.addPlaceholder}
               value={newKeyword}
               onChange={(e) => setNewKeyword(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && addKeyword()}
+              className="h-10"
             />
-            <Button onClick={addKeyword} variant="outline">
+            <Button onClick={addKeyword} variant="outline" size="icon" className="h-10 w-10 flex-shrink-0">
               <Plus className="w-4 h-4" />
             </Button>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5 sm:gap-2">
             {settings.ignore_keywords.length > 0 ? (
               settings.ignore_keywords.map((keyword) => (
-                <Badge key={keyword} variant="secondary" className="gap-1 pr-1">
-                  {keyword}
+                <Badge key={keyword} variant="secondary" className="gap-1 pr-1 text-xs sm:text-sm">
+                  <span className="truncate max-w-[120px] sm:max-w-[200px]">{keyword}</span>
                   <button
                     onClick={() => removeKeyword(keyword)}
-                    className="ml-1 hover:bg-muted rounded p-0.5"
+                    className="ml-1 hover:bg-muted rounded p-0.5 flex-shrink-0"
                   >
                     <X className="w-3 h-3" />
                   </button>
                 </Badge>
               ))
             ) : (
-              <p className="text-sm text-muted-foreground">No keywords added yet</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">{t.settings.ignoreKeywords.noKeywords}</p>
             )}
           </div>
         </CardContent>
@@ -249,39 +253,37 @@ export default function SettingsPage() {
 
       {/* Danger Zone */}
       <Card className="border-destructive/50">
-        <CardHeader>
-          <CardTitle className="text-destructive flex items-center gap-2">
-            <AlertTriangle className="w-5 h-5" />
-            Danger Zone
+        <CardHeader className="p-4 sm:p-6">
+          <CardTitle className="text-destructive flex items-center gap-2 text-lg sm:text-xl">
+            <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5" />
+            {t.settings.dangerZone.title}
           </CardTitle>
-          <CardDescription>
-            Irreversible actions that affect your account
+          <CardDescription className="text-sm">
+            {t.settings.dangerZone.subtitle}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="destructive" className="rounded-full">
+              <Button variant="destructive" className="rounded-full w-full sm:w-auto">
                 <Trash2 className="w-4 h-4 mr-2" />
-                Delete Account
+                {t.settings.dangerZone.deleteAccount}
               </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent>
+            <AlertDialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg">
               <AlertDialogHeader>
-                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This action cannot be undone. This will permanently delete your
-                  account and remove all your data including templates and mention
-                  history.
+                <AlertDialogTitle className="text-lg sm:text-xl">{t.settings.dangerZone.deleteConfirmTitle}</AlertDialogTitle>
+                <AlertDialogDescription className="text-sm">
+                  {t.settings.dangerZone.deleteConfirmDesc}
                 </AlertDialogDescription>
               </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
+                <AlertDialogCancel className="w-full sm:w-auto">{t.common.cancel}</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={handleDeleteAccount}
-                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  className="w-full sm:w-auto bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 >
-                  Delete Account
+                  {t.settings.dangerZone.deleteAccount}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/auth';
-import { Sidebar } from '@/components/layout/sidebar';
+import { Sidebar, MobileHeader } from '@/components/layout/sidebar';
 
 export default function DashboardLayout({
   children,
@@ -33,10 +33,19 @@ export default function DashboardLayout({
 
   return (
     <div className="flex h-screen overflow-hidden">
+      {/* Desktop Sidebar */}
       <Sidebar />
-      <main className="flex-1 overflow-auto">
-        <div className="container mx-auto p-6 max-w-7xl">{children}</div>
-      </main>
+
+      {/* Main content area */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Mobile Header */}
+        <MobileHeader />
+
+        {/* Page content */}
+        <main className="flex-1 overflow-auto">
+          <div className="container mx-auto px-4 py-4 md:p-6 max-w-7xl">{children}</div>
+        </main>
+      </div>
     </div>
   );
 }

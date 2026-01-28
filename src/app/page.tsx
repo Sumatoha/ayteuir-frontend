@@ -4,12 +4,17 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useAuthStore } from '@/store/auth';
+import { useTranslation } from '@/lib/i18n';
 import { api } from '@/lib/api';
-import { Zap, MessageSquare, Bot, ArrowRight, Sparkles } from 'lucide-react';
+import { Zap, MessageSquare, Bot, ArrowRight, Sparkles, Shield } from 'lucide-react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { LanguageSwitcher } from '@/components/language-switcher';
 
 export default function Home() {
   const router = useRouter();
   const { isAuthenticated, isLoading } = useAuthStore();
+  const t = useTranslation();
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
@@ -38,78 +43,99 @@ export default function Home() {
 
       <div className="relative z-10">
         {/* Header */}
-        <header className="container mx-auto px-6 py-6">
-          <nav className="flex items-center justify-between">
+        <header className="container mx-auto px-4 sm:px-6 py-4 sm:py-6">
+          <nav className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center">
-                <Zap className="w-5 h-5 text-primary" />
-              </div>
-              <span className="text-xl font-semibold">ayteuir</span>
+              <Image
+                src="/icons/icon-192.png"
+                alt="Ayteuir"
+                width={36}
+                height={36}
+                className="rounded-xl sm:w-10 sm:h-10"
+              />
+              <span className="text-lg sm:text-xl font-semibold">ayteuir</span>
             </div>
-            <Button onClick={handleLogin} variant="outline" className="rounded-full">
-              Sign in with Threads
-            </Button>
+            <div className="flex items-center gap-2 sm:gap-3">
+              <LanguageSwitcher variant="minimal" />
+              <Button onClick={handleLogin} variant="outline" className="rounded-full text-sm px-3 sm:px-4 h-9 sm:h-10">
+                {t.landing.hero.cta}
+              </Button>
+            </div>
           </nav>
         </header>
 
         {/* Hero */}
-        <main className="container mx-auto px-6 pt-20 pb-32">
+        <main className="container mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-16 sm:pb-32">
           <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-8">
-              <Sparkles className="w-4 h-4 text-primary" />
-              <span className="text-sm text-muted-foreground">AI-Powered Auto Replies</span>
+            <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-primary/10 border border-primary/20 mb-6 sm:mb-8">
+              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary" />
+              <span className="text-xs sm:text-sm text-muted-foreground">{t.landing.features.auto.title}</span>
             </div>
 
-            <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6">
-              Never miss a{' '}
-              <span className="gradient-text">Threads</span>
-              <br />
-              mention again
+            <h1 className="text-3xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-4 sm:mb-6">
+              {t.landing.hero.title}
             </h1>
 
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-12">
-              Automatically respond to mentions on Threads with AI-powered replies.
-              Handle complaints, questions, and praise — all on autopilot.
+            <p className="text-base sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-8 sm:mb-12 px-2">
+              {t.landing.hero.subtitle}
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
               <Button
                 onClick={handleLogin}
                 size="lg"
-                className="rounded-full px-8 h-14 text-lg glow-primary"
+                className="w-full sm:w-auto rounded-full px-6 sm:px-8 h-12 sm:h-14 text-base sm:text-lg glow-primary"
               >
-                Get Started
-                <ArrowRight className="ml-2 w-5 h-5" />
+                {t.landing.hero.cta}
+                <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5" />
               </Button>
               <Button
                 variant="outline"
                 size="lg"
-                className="rounded-full px-8 h-14 text-lg"
+                className="w-full sm:w-auto rounded-full px-6 sm:px-8 h-12 sm:h-14 text-base sm:text-lg"
               >
-                Learn more
+                {t.landing.hero.learnMore}
               </Button>
             </div>
           </div>
 
           {/* Features */}
-          <div className="grid md:grid-cols-3 gap-6 mt-32 max-w-5xl mx-auto">
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 mt-16 sm:mt-32 max-w-5xl mx-auto">
             <FeatureCard
-              icon={<Bot className="w-6 h-6" />}
-              title="AI Analysis"
-              description="GPT-4o analyzes each mention to understand sentiment, intent, and urgency"
+              icon={<Bot className="w-5 h-5 sm:w-6 sm:h-6" />}
+              title={t.landing.features.ai.title}
+              description={t.landing.features.ai.description}
             />
             <FeatureCard
-              icon={<MessageSquare className="w-6 h-6" />}
-              title="Smart Templates"
-              description="Create custom response templates for different types of mentions"
+              icon={<MessageSquare className="w-5 h-5 sm:w-6 sm:h-6" />}
+              title={t.landing.features.templates.title}
+              description={t.landing.features.templates.description}
             />
             <FeatureCard
-              icon={<Zap className="w-6 h-6" />}
-              title="Instant Replies"
-              description="Automatically respond within seconds of being mentioned"
+              icon={<Zap className="w-5 h-5 sm:w-6 sm:h-6" />}
+              title={t.landing.features.auto.title}
+              description={t.landing.features.auto.description}
             />
           </div>
         </main>
+
+        {/* Footer */}
+        <footer className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 border-t border-border/50">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+            <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
+              <span>&copy; 2025 Ayteuir</span>
+            </div>
+            <div className="flex items-center gap-4 sm:gap-6">
+              <Link
+                href="/privacy"
+                className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <Shield className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                {t.privacy.title}
+              </Link>
+            </div>
+          </div>
+        </footer>
       </div>
     </div>
   );
@@ -125,12 +151,12 @@ function FeatureCard({
   description: string;
 }) {
   return (
-    <div className="group p-6 rounded-2xl bg-card/50 border border-border/50 hover:border-primary/50 transition-all duration-300">
-      <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-4 group-hover:bg-primary/20 transition-colors">
+    <div className="group p-4 sm:p-6 rounded-xl sm:rounded-2xl bg-card/50 border border-border/50 hover:border-primary/50 transition-all duration-300">
+      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-3 sm:mb-4 group-hover:bg-primary/20 transition-colors">
         {icon}
       </div>
-      <h3 className="text-lg font-semibold mb-2">{title}</h3>
-      <p className="text-muted-foreground">{description}</p>
+      <h3 className="text-base sm:text-lg font-semibold mb-1.5 sm:mb-2">{title}</h3>
+      <p className="text-sm sm:text-base text-muted-foreground">{description}</p>
     </div>
   );
 }
